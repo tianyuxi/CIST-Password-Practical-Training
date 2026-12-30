@@ -1,0 +1,1505 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>数字证书更新实训 - 实操考核</title>
+<style>
+  :root {
+    --bg: #f4f7f5;
+    --surface: #ffffff;
+    --surface-2: #f8faf9;
+    --ink: #0f172a;
+    --ink-2: #334155;
+    --ink-3: #64748b;
+    --border: #dfe7e3;
+    --border-strong: #c5d2cc;
+
+    --emerald: #059669;
+    --emerald-dark: #047857;
+    --emerald-soft: #ecfdf5;
+    --emerald-ring: rgba(5, 150, 105, 0.16);
+
+    --amber: #d97706;
+    --amber-dark: #b45309;
+    --amber-soft: #fffbeb;
+
+    --slate-soft: #f1f5f9;
+    --danger: #dc2626;
+    --danger-soft: #fef2f2;
+    --indigo: #4f46e5;
+    --indigo-soft: #eef2ff;
+    --sky: #0284c7;
+    --sky-soft: #e0f2fe;
+
+    --radius-xl: 20px;
+    --radius-lg: 14px;
+    --radius-md: 10px;
+    --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.04);
+    --shadow-md: 0 12px 32px -10px rgba(15, 23, 42, 0.08);
+    --shadow-lg: 0 22px 48px -16px rgba(15, 23, 42, 0.18);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background:
+      radial-gradient(circle at 10% 0%, rgba(5, 150, 105, 0.09), transparent 36%),
+      radial-gradient(circle at 90% 8%, rgba(217, 119, 6, 0.08), transparent 34%),
+      var(--bg);
+    color: var(--ink);
+    font-size: 15.5px;
+    line-height: 1.65;
+    padding-bottom: 84px;
+  }
+
+  /* 顶部吸顶栏 */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(223, 231, 227, 0.92);
+  }
+  .topbar-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+  }
+  .brand-logo {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--emerald) 0%, var(--amber) 100%);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 16px rgba(5, 150, 105, 0.24);
+    flex-shrink: 0;
+  }
+  .brand-name {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--ink);
+    letter-spacing: -0.3px;
+    line-height: 1.2;
+  }
+  .brand-sub {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink-3);
+  }
+  .stepper {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    padding: 6px 15px;
+    border-radius: 999px;
+  }
+  .step-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink-3);
+    transition: color 0.2s;
+  }
+  .step-chip.done { color: var(--emerald-dark); }
+  .step-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--border-strong);
+    transition: all 0.25s;
+  }
+  .step-chip.done .step-dot {
+    background: var(--emerald);
+    box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.18);
+  }
+  .step-div {
+    width: 18px;
+    height: 2px;
+    background: var(--border-strong);
+    border-radius: 2px;
+  }
+
+  .wrap {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 28px 24px 0;
+  }
+
+  /* 场景卡片 */
+  .hero {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    padding: 28px 34px;
+    box-shadow: var(--shadow-md);
+    margin-bottom: 26px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--emerald) 0%, var(--amber) 100%);
+  }
+  .badge-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .badge {
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: var(--emerald-soft);
+    color: var(--emerald-dark);
+  }
+  .badge.amber {
+    background: var(--amber-soft);
+    color: var(--amber-dark);
+  }
+  .hero h1 {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.4px;
+    margin-bottom: 12px;
+    line-height: 1.3;
+  }
+  .hero-desc {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px 20px;
+    color: var(--ink-2);
+    font-size: 15px;
+    line-height: 1.75;
+  }
+  .hero-desc strong { color: var(--ink); font-weight: 700; }
+
+  /* 过渡时间轴图示 */
+  .timeline-box {
+    margin-top: 18px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: #fcfefd;
+    padding: 16px 14px 12px;
+  }
+  .timeline-svg {
+    display: block;
+    width: 100%;
+    max-width: 880px;
+    height: auto;
+    margin: 0 auto;
+  }
+  .timeline-cap {
+    text-align: center;
+    font-size: 12.5px;
+    color: var(--ink-3);
+    margin-top: 8px;
+    font-weight: 600;
+  }
+
+  /* 任务卡片通用 */
+  .task-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    padding: 28px 34px;
+    box-shadow: var(--shadow-md);
+    margin-bottom: 26px;
+  }
+  .task-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .task-head-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .task-num {
+    background: var(--ink);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 800;
+    padding: 5px 13px;
+    border-radius: 9px;
+  }
+  .task-head h2 {
+    font-size: 21px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+  .status-pill {
+    font-size: 13px;
+    font-weight: 700;
+    padding: 5px 13px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--ink-3);
+    border: 1px solid var(--border);
+  }
+  .status-pill.ready {
+    background: var(--emerald-soft);
+    color: var(--emerald-dark);
+    border-color: rgba(5, 150, 105, 0.28);
+  }
+  .task-sub {
+    font-size: 14.5px;
+    color: var(--ink-3);
+    margin-bottom: 20px;
+  }
+  .task-sub strong { color: var(--ink-2); }
+
+  /* ================= 任务一：新旧证书 Diff 对比审校器 ================= */
+  .diff-meta-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+  .cert-pill-card {
+    border-radius: 12px;
+    padding: 13px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+  }
+  .cert-pill-card.draft {
+    background: linear-gradient(135deg, #ecfdf5 0%, #fffbeb 100%);
+    border-color: #a7f3d0;
+  }
+  .cert-pill-card .ct {
+    font-size: 14.5px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+  .cert-pill-card .cs {
+    font-size: 12.5px;
+    color: var(--ink-3);
+    font-weight: 600;
+  }
+  .cert-pill-tag {
+    font-size: 12px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 8px;
+    background: #fff;
+    color: var(--ink-2);
+    border: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .cert-pill-card.draft .cert-pill-tag {
+    color: var(--emerald-dark);
+    border-color: #6ee7b7;
+  }
+
+  .diff-table-wrap {
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    background: #fff;
+    margin-bottom: 18px;
+  }
+  .diff-head {
+    display: grid;
+    grid-template-columns: 175px 1fr 1fr 270px;
+    background: #0f172a;
+    color: #f8fafc;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 12px 16px;
+    gap: 12px;
+  }
+  .diff-row {
+    display: grid;
+    grid-template-columns: 175px 1fr 1fr 270px;
+    gap: 12px;
+    padding: 15px 16px;
+    border-top: 1px solid var(--border);
+    align-items: center;
+    transition: background 0.18s;
+  }
+  .diff-row:hover { background: #fbfdfc; }
+  .diff-row.state-inherit { background: #f8fafc; }
+  .diff-row.state-update { background: #f3fdf8; }
+  .diff-row.state-block { background: #fff6f6; }
+
+  .field-name {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--ink);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .diff-badge {
+    display: inline-block;
+    width: fit-content;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 5px;
+  }
+  .diff-badge.same { background: #e2e8f0; color: #475569; }
+  .diff-badge.chg { background: #fef3c7; color: #b45309; }
+
+  .val-cell {
+    font-size: 13px;
+    color: var(--ink-2);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 9px 11px;
+    line-height: 1.5;
+    word-break: break-all;
+  }
+  .val-cell.mono {
+    font-family: "SF Mono", Consolas, monospace;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .val-cell.new-chg {
+    background: #fffdf5;
+    border-color: #fde68a;
+    color: var(--ink);
+  }
+  .val-cell .cell-mobile-lab {
+    display: none;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-3);
+    margin-bottom: 3px;
+  }
+
+  .verdict-group {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .v-btn {
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 8px 6px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border-strong);
+    background: #fff;
+    color: var(--ink-2);
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .v-btn:hover:not(:disabled) {
+    border-color: var(--emerald);
+    color: var(--emerald-dark);
+  }
+  .v-btn:disabled { opacity: 0.65; cursor: not-allowed; }
+  .v-btn.active-inherit {
+    background: #e2e8f0;
+    border-color: #475569;
+    color: #0f172a;
+  }
+  .v-btn.active-update {
+    background: var(--emerald-soft);
+    border-color: var(--emerald);
+    color: var(--emerald-dark);
+    box-shadow: 0 0 0 2px var(--emerald-ring);
+  }
+  .v-btn.active-block {
+    background: var(--danger-soft);
+    border-color: var(--danger);
+    color: var(--danger);
+    box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.14);
+  }
+
+  /* 预签发扫描栏 */
+  .scan-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    background: linear-gradient(135deg, #f8faf9 0%, #ecfdf5 100%);
+    border: 1px solid #a7f3d0;
+    border-radius: 13px;
+    padding: 15px 20px;
+  }
+  .scan-copy {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+  .scan-copy strong { color: var(--emerald-dark); }
+
+  .scan-console {
+    display: none;
+    margin-top: 14px;
+    background: #0f172a;
+    color: #e2e8f0;
+    border-radius: 12px;
+    padding: 15px 18px;
+    font-family: "SF Mono", Consolas, monospace;
+    font-size: 12.5px;
+    line-height: 1.8;
+  }
+  .scan-console.show { display: block; }
+  .scan-console .c-ok { color: #34d399; }
+  .scan-console .c-err { color: #f87171; }
+  .scan-console .c-amber { color: #fbbf24; }
+  .scan-console .c-dim { color: #94a3b8; }
+
+  /* ================= 任务二：交互式 SVG 贝塞尔连线配对画板 ================= */
+  .wire-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .wire-hint-pill {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--emerald-dark);
+    background: var(--emerald-soft);
+    padding: 5px 13px;
+    border-radius: 999px;
+    border: 1px solid rgba(5, 150, 105, 0.22);
+  }
+  .btn-xs {
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 6px 13px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border-strong);
+    background: #fff;
+    color: var(--ink-2);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-xs:hover:not(:disabled) {
+    border-color: var(--danger);
+    color: var(--danger);
+    background: var(--danger-soft);
+  }
+  .btn-xs:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .wire-stage {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 124px 1.25fr;
+    align-items: stretch;
+    background: var(--surface-2);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+  }
+  .wire-svg-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .wire-svg-layer path {
+    fill: none;
+    stroke-width: 3;
+    stroke-linecap: round;
+    pointer-events: stroke;
+    cursor: pointer;
+    transition: stroke-width 0.15s, opacity 0.15s;
+  }
+  .wire-svg-layer path:hover { stroke-width: 4.5; }
+
+  .wire-col {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 14px;
+    position: relative;
+    z-index: 3;
+  }
+  .wire-col-title {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--ink-3);
+    letter-spacing: 0.4px;
+    margin-bottom: -4px;
+  }
+
+  .node-card {
+    position: relative;
+    background: #fff;
+    border: 2px solid var(--border-strong);
+    border-radius: 12px;
+    padding: 13px 16px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    text-align: left;
+    font-family: inherit;
+    width: 100%;
+  }
+  .node-card:hover:not(.locked) {
+    border-color: var(--emerald);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-sm);
+  }
+  .node-card.selected {
+    border-color: var(--amber);
+    background: var(--amber-soft);
+    box-shadow: 0 0 0 4px rgba(217, 119, 6, 0.18);
+  }
+  .node-card.locked { cursor: default; }
+  .node-card.left-node { padding-right: 22px; }
+  .node-card.right-node { padding-left: 22px; }
+
+  .node-title {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--ink);
+    line-height: 1.45;
+  }
+  .node-sub {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-3);
+    margin-top: 2px;
+  }
+  .node-code {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    height: 26px;
+    padding: 0 7px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 800;
+    background: var(--slate-soft);
+    color: var(--ink-2);
+    flex-shrink: 0;
+  }
+  .link-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .unlink-x {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.65);
+    font-size: 12px;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  /* 端口圆点 */
+  .port-dot {
+    position: absolute;
+    top: 50%;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #fff;
+    border: 3px solid var(--border-strong);
+    transform: translateY(-50%);
+    transition: all 0.16s;
+  }
+  .left-node .port-dot { right: -8px; }
+  .right-node .port-dot { left: -8px; }
+  .node-card.selected .port-dot {
+    border-color: var(--amber);
+    background: var(--amber);
+    transform: translateY(-50%) scale(1.18);
+  }
+
+  /* 通用按钮 */
+  .btn {
+    font-family: inherit;
+    font-size: 14.5px;
+    font-weight: 700;
+    padding: 11px 22px;
+    border-radius: 11px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.18s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .btn-emerald {
+    background: var(--emerald);
+    color: #fff;
+    box-shadow: 0 6px 16px rgba(5, 150, 105, 0.26);
+  }
+  .btn-emerald:hover:not(:disabled) {
+    background: var(--emerald-dark);
+    transform: translateY(-1px);
+  }
+  .btn-ghost {
+    background: #fff;
+    color: var(--ink-2);
+    border: 1.5px solid var(--border-strong);
+  }
+  .btn-ghost:hover:not(:disabled) {
+    background: var(--surface-2);
+    border-color: var(--ink-3);
+    color: var(--ink);
+  }
+  .btn:disabled { opacity: 0.52; cursor: not-allowed; transform: none; }
+
+  /* 底部提交栏 */
+  .submit-bar {
+    background: var(--ink);
+    color: #f8fafc;
+    border-radius: var(--radius-xl);
+    padding: 22px 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    box-shadow: var(--shadow-lg);
+  }
+  .submit-bar strong {
+    display: block;
+    font-size: 16.5px;
+    font-weight: 800;
+  }
+  .submit-bar span {
+    font-size: 13.5px;
+    color: #94a3b8;
+  }
+  .submit-btns {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .submit-bar .btn-ghost {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.22);
+    color: #f1f5f9;
+  }
+  .submit-bar .btn-ghost:hover {
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+  }
+
+  /* 提交回执 */
+  .receipt {
+    margin-top: 26px;
+    background: var(--surface);
+    border: 2px solid #6ee7b7;
+    border-radius: var(--radius-xl);
+    padding: 26px 32px;
+    box-shadow: var(--shadow-md);
+  }
+  .receipt-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 18px;
+  }
+  .receipt-head h3 {
+    font-size: 20px;
+    font-weight: 800;
+  }
+  .receipt-time {
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: var(--emerald-soft);
+    color: var(--emerald-dark);
+  }
+  .receipt-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  .receipt-panel {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 15px 18px;
+    font-size: 13.5px;
+    color: var(--ink-2);
+  }
+  .receipt-panel h4 {
+    font-size: 14.5px;
+    font-weight: 800;
+    color: var(--ink);
+    margin-bottom: 8px;
+  }
+  .receipt-panel ul {
+    padding-left: 18px;
+    line-height: 1.8;
+  }
+  .mechanism-note {
+    background: var(--emerald-soft);
+    border-left: 4px solid var(--emerald);
+    border-radius: 0 11px 11px 0;
+    padding: 14px 18px;
+    font-size: 14px;
+    color: var(--ink-2);
+    line-height: 1.75;
+  }
+  .mechanism-note strong { color: var(--emerald-dark); }
+
+  /* 弹窗 */
+  .modal-mask {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.54);
+    backdrop-filter: blur(5px);
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal {
+    background: #fff;
+    border-radius: 18px;
+    max-width: 450px;
+    width: 100%;
+    padding: 26px 28px;
+    box-shadow: var(--shadow-lg);
+  }
+  .modal h3 { font-size: 19px; font-weight: 800; margin-bottom: 8px; }
+  .modal p { font-size: 14.5px; color: var(--ink-2); margin-bottom: 16px; }
+  .modal-warn {
+    background: var(--amber-soft);
+    border: 1px solid #fde68a;
+    color: var(--amber-dark);
+    border-radius: 10px;
+    padding: 10px 13px;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 18px;
+    line-height: 1.65;
+  }
+  .modal-btns { display: flex; justify-content: flex-end; gap: 10px; }
+
+  footer {
+    text-align: center;
+    font-size: 12.5px;
+    color: var(--ink-3);
+    margin-top: 30px;
+  }
+
+  @media (max-width: 980px) {
+    .diff-head { display: none; }
+    .diff-row {
+      grid-template-columns: 1fr;
+      gap: 10px;
+      padding: 16px;
+    }
+    .val-cell .cell-mobile-lab { display: block; }
+    .diff-meta-bar, .receipt-cols { grid-template-columns: 1fr; }
+    .hero, .task-card { padding: 22px 20px; }
+  }
+  @media (max-width: 780px) {
+    .wire-stage {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    .wire-svg-layer, .port-dot { display: none; }
+    .node-card.left-node, .node-card.right-node { padding: 13px 15px; }
+    .stepper { display: none; }
+    .hero h1 { font-size: 21px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+          <path d="M3 3v5h5"/>
+          <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+          <path d="M16 16h5v5"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">数字证书更新实训</div>
+        <div class="brand-sub">商用密码 PKI 生命周期实操考核</div>
+      </div>
+    </div>
+    <div class="stepper">
+      <div class="step-chip" id="navStep1"><span class="step-dot"></span>任务一 · Diff 审校</div>
+      <div class="step-div"></div>
+      <div class="step-chip" id="navStep2"><span class="step-dot"></span>任务二 · 方案连线</div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- 场景介绍卡 -->
+  <section class="hero">
+    <div class="badge-row">
+      <span class="badge">证书到期续期与密钥更新</span>
+      <span class="badge amber">SM2 双证书体系 · KMC 协同</span>
+    </div>
+    <h1>数字证书新旧 Diff 审校与双证平滑更新实操</h1>
+    <div class="hero-desc">
+      某市大数据局电子政务平台经办人 <strong>林晓燕</strong> 的 <strong>SM2 双证书（签名证书与加密证书）</strong> 将于 <strong>12 天后到期</strong>（所属根 CA 有效期至 2035 年）。按单位密码安全规范，本次更新须采用 <strong>重新生成密钥对（Rekey）</strong> 方式换发 2 年期新证，同时确保历史加密公文可持续解密、业务系统无感平滑过渡。当前预发环境已生成一版拟签发新证书草稿及 KMC 联动配置，请考生完成以下两项实操考核任务。
+    </div>
+
+    <div class="timeline-box">
+      <svg class="timeline-svg" viewBox="0 0 880 112" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="数字证书到期平滑更新窗口示意图">
+        <defs>
+          <linearGradient id="overlapGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#059669" stop-opacity="0.16"/>
+            <stop offset="100%" stop-color="#d97706" stop-opacity="0.22"/>
+          </linearGradient>
+        </defs>
+        <!-- 主轴 -->
+        <line x1="34" y1="62" x2="846" y2="62" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>
+        <!-- 旧证书有效期条 -->
+        <rect x="44" y="44" width="516" height="12" rx="6" fill="#94a3b8"/>
+        <text x="150" y="34" font-size="11.5" font-weight="700" fill="#475569">旧证书有效期（2025-01-10 ~ 2027-01-10）</text>
+        <!-- 新证书有效期条 -->
+        <rect x="430" y="68" width="406" height="12" rx="6" fill="#059669"/>
+        <text x="635" y="100" text-anchor="middle" font-size="11.5" font-weight="700" fill="#047857">新证书有效期（2026-12-29 ~ 2028-12-29）</text>
+        <!-- 并行过渡窗口高亮 -->
+        <rect x="430" y="20" width="130" height="72" rx="8" fill="url(#overlapGrad)" stroke="#d97706" stroke-width="1.4" stroke-dasharray="4 3"/>
+        <text x="495" y="14" text-anchor="middle" font-size="11.5" font-weight="800" fill="#b45309">12 天平滑过渡窗</text>
+
+        <!-- 节点标记 -->
+        <circle cx="320" cy="62" r="7" fill="#fff" stroke="#d97706" stroke-width="3"/>
+        <text x="320" y="96" text-anchor="middle" font-size="11" font-weight="700" fill="#b45309">T-30天 到期预警</text>
+
+        <circle cx="430" cy="62" r="7" fill="#059669" stroke="#fff" stroke-width="2"/>
+        <text x="430" y="96" text-anchor="middle" font-size="11" font-weight="800" fill="#047857">T-12天 审校签发</text>
+
+        <circle cx="560" cy="62" r="7" fill="#475569" stroke="#fff" stroke-width="2"/>
+        <text x="560" y="96" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">T0 旧证到期归档</text>
+      </svg>
+      <div class="timeline-cap">图 1 · SM2 数字证书临期预警、新证预签发与新旧并行平滑切换窗口</div>
+    </div>
+  </section>
+
+  <!-- 任务一：新旧证书 Diff 对比审校器 -->
+  <section class="task-card">
+    <div class="task-head">
+      <div class="task-head-left">
+        <span class="task-num">任务一</span>
+        <h2>新旧证书字段 Diff 对比审校与异常拦截</h2>
+      </div>
+      <span class="status-pill" id="badgeT1">已审校 0 / 6 项字段</span>
+    </div>
+    <p class="task-sub">
+      请逐行比对左侧<strong>即将到期旧证书</strong>与右侧<strong>拟签发新证书草稿 / KMC 配置</strong>的差异，点击每行右侧按钮将其标定为 <strong>合规继承</strong>、<strong>合规更新</strong> 或 <strong>异常拦截</strong>，全部标定后点击执行预签发合规扫描。
+    </p>
+
+    <div class="diff-meta-bar">
+      <div class="cert-pill-card">
+        <div>
+          <div class="ct">即将到期旧证书（Current）</div>
+          <div class="cs">持证人：林晓燕 · 剩余有效期 12 天</div>
+        </div>
+        <span class="cert-pill-tag">SM2 签名证 + KMC</span>
+      </div>
+      <div class="cert-pill-card draft">
+        <div>
+          <div class="ct">拟签发新证书草稿（Draft · Rekey 模式）</div>
+          <div class="cs">目标要求：更换新密钥对 · 有效期 2 年 · 保留旧解密能力</div>
+        </div>
+        <span class="cert-pill-tag">待审校放行</span>
+      </div>
+    </div>
+
+    <div class="diff-table-wrap">
+      <div class="diff-head">
+        <div>审校字段</div>
+        <div>旧证书 / 现有配置</div>
+        <div>拟签发新证书草稿 / 变更配置</div>
+        <div>审校结论标定</div>
+      </div>
+      <div id="diffBody"></div>
+    </div>
+
+    <div class="scan-bar">
+      <div class="scan-copy" id="scanHint">
+        标定全部 6 项 Diff 字段后，点击右侧按钮模拟 <strong>生成预签发合规扫描报告</strong>。
+      </div>
+      <button type="button" class="btn btn-emerald" id="btnRunScan">执行预签发合规扫描</button>
+    </div>
+    <div class="scan-console" id="scanConsole"></div>
+  </section>
+
+  <!-- 任务二：交互式 SVG 贝塞尔连线配对画板 -->
+  <section class="task-card">
+    <div class="task-head">
+      <div class="task-head-left">
+        <span class="task-num">任务二</span>
+        <h2>SM2 双证书更新关键机制连线配对</h2>
+      </div>
+      <span class="status-pill" id="badgeT2">已连线 0 / 4 组</span>
+    </div>
+    <p class="task-sub">
+      请将左侧 <strong>4 个证书更新核心场景</strong> 与右侧 <strong>标准技术执行方案</strong> 一一连线配对（右侧共 6 项，含 <strong>2 项违规干扰方案</strong>）。操作方式：先点击左侧（或右侧）节点高亮，再点击另一侧节点建立彩色连线；点击连线或 <code>×</code> 可随时断开重连。
+    </p>
+
+    <div class="wire-toolbar">
+      <div class="wire-hint-pill" id="wireTip">操作提示：点击任意左侧场景节点开始连线</div>
+      <button type="button" class="btn-xs" id="btnClearWires">清空全部连线</button>
+    </div>
+
+    <div class="wire-stage" id="wireStage">
+      <svg class="wire-svg-layer" id="wireSvg"></svg>
+      <div class="wire-col" id="leftCol"></div>
+      <div class="wire-gap"></div>
+      <div class="wire-col" id="rightCol"></div>
+    </div>
+  </section>
+
+  <!-- 底部提交栏 -->
+  <section class="submit-bar">
+    <div>
+      <strong>完成两项实操后提交答卷</strong>
+      <span>提交后所有审校标定与连线配对将被锁定，并生成本次考核回执。</span>
+    </div>
+    <div class="submit-btns">
+      <button type="button" class="btn btn-ghost" id="btnReset">重置实训</button>
+      <button type="button" class="btn btn-emerald" id="btnSubmit">提交答卷</button>
+    </div>
+  </section>
+
+  <!-- 提交回执 -->
+  <section class="receipt" id="receiptCard" hidden>
+    <div class="receipt-head">
+      <h3>实操答卷已锁定提交</h3>
+      <span class="receipt-time" id="receiptTime">已提交</span>
+    </div>
+    <div class="receipt-cols" id="receiptCols"></div>
+    <div class="mechanism-note">
+      <strong>数字证书更新机制说明：</strong>数字证书更新应在旧证自然到期前完成新证预签发，以新唯一序列号与新有效期衔接旧证形成平滑过渡窗口。在 SM2 双证书体系下，签名证书更新通常在用户终端介质内重新生成签名密钥对（Rekey），而加密证书更新则由密钥管理中心（KMC）生成新加密密钥对并严格归档历史加密私钥，既确保后续通信与签章的密码强度，又保障历史密文与有效期内历史签名的长期可验证性。
+    </div>
+  </section>
+
+  <footer>数字证书更新实训 · 商用密码应用实操考核平台</footer>
+</main>
+
+<script>
+  var $ = function(s){ return document.querySelector(s); };
+  var $$ = function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
+
+  var locked = false;
+  var scanExecuted = false;
+
+  /* ================= 任务一数据：新旧证书 Diff ================= */
+  var DIFF_ROWS = [
+    {
+      id: "F1",
+      name: "证书序列号",
+      en: "SerialNumber",
+      changed: false,
+      mono: true,
+      oldVal: "4C:82:10:A9:00:31:7F:12",
+      newVal: "4C:82:10:A9:00:31:7F:12"
+    },
+    {
+      id: "F2",
+      name: "证书主体标识",
+      en: "Subject DN",
+      changed: false,
+      mono: false,
+      oldVal: "CN=林晓燕, OU=电子政务办, O=某市大数据局",
+      newVal: "CN=林晓燕, OU=电子政务办, O=某市大数据局"
+    },
+    {
+      id: "F3",
+      name: "证书有效期",
+      en: "Validity",
+      changed: true,
+      mono: true,
+      oldVal: "2025-01-10 至 2027-01-10",
+      newVal: "2026-12-29 至 2028-12-29"
+    },
+    {
+      id: "F4",
+      name: "签名公钥指纹",
+      en: "SM2 PublicKey",
+      changed: true,
+      mono: true,
+      oldVal: "SM3: 9A4E:71C0:...:8B2F:C108",
+      newVal: "SM3: 7F2B:D391:...:4A0C:E84D"
+    },
+    {
+      id: "F5",
+      name: "密钥用法扩展",
+      en: "KeyUsage",
+      changed: true,
+      mono: true,
+      oldVal: "digitalSignature, nonRepudiation",
+      newVal: "keyEncipherment, dataEncipherment"
+    },
+    {
+      id: "F6",
+      name: "加密证旧私钥",
+      en: "KMC 密钥归档",
+      changed: true,
+      mono: false,
+      oldVal: "KMC 已安全归档历史加密私钥 #K-2025",
+      newVal: "新加密证签发后立即彻底删除 KMC 历史加密私钥"
+    }
+  ];
+
+  var diffChoices = {};
+
+  /* ================= 任务二数据：SVG 连线配对 ================= */
+  var WIRE_PALETTE = [
+    { stroke: "#059669", bg: "#ecfdf5", text: "#047857" },
+    { stroke: "#d97706", bg: "#fffbeb", text: "#b45309" },
+    { stroke: "#0284c7", bg: "#e0f2fe", text: "#0369a1" },
+    { stroke: "#4f46e5", bg: "#eef2ff", text: "#3730a3" }
+  ];
+
+  var LEFT_NODES = [
+    { id: "L1", code: "S1", title: "签名证书密钥更新（Rekey）", sub: "签名私钥产生与旧私钥使用边界" },
+    { id: "L2", code: "S2", title: "加密证书更新与 KMC 协同", sub: "新密文加密与历史密文解密保障" },
+    { id: "L3", code: "S3", title: "新旧证书平滑过渡窗口", sub: "到期前提前换证的业务连续性" },
+    { id: "L4", code: "S4", title: "证书更新前置资格校验", sub: "临期有效证与已撤销证的差异" }
+  ];
+
+  var RIGHT_NODES_RAW = [
+    { id: "R1", text: "在用户 USB Key 内重新生成 SM2 签名密钥对，新证启用后旧签名私钥停止用于新签章" },
+    { id: "R2", text: "由 KMC 生成新加密密钥对并安全下发，同时归档保留历史加密私钥用于解密旧密文" },
+    { id: "R3", text: "在旧证到期前提前签发新证并保留并行窗口，业务无感切换且历史签名仍可查验" },
+    { id: "R4", text: "仅对有效期内或临期正常证书办理更新；已被永久撤销的证书不得直接续期，须重新申领" },
+    { id: "R5", text: "直接修改原证书文件里的截止日期字段并沿用旧 CA 签名，无需 CA 重新签发" },
+    { id: "R6", text: "更新签名证书时将新生成的签名私钥明文上传至 CA 服务器集中备份保存" }
+  ];
+
+  var rightNodes = [];
+  var connections = {}; /* { L1: "R1", ... } */
+  var selectedPort = null; /* { side: "left"|"right", id: "..." } */
+
+  function shuffle(arr){
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+    }
+    return a;
+  }
+
+  function updateStatus(){
+    var doneDiff = DIFF_ROWS.filter(function(r){ return !!diffChoices[r.id]; }).length;
+    var t1Ready = doneDiff === DIFF_ROWS.length && scanExecuted;
+    var b1 = $("#badgeT1");
+    b1.textContent = t1Ready ? "已完成审校并扫描" : ("已审校 " + doneDiff + " / 6 项字段");
+    b1.classList.toggle("ready", t1Ready);
+
+    var doneWire = Object.keys(connections).length;
+    var t2Ready = doneWire === LEFT_NODES.length;
+    var b2 = $("#badgeT2");
+    b2.textContent = t2Ready ? "已连线 4 / 4 组" : ("已连线 " + doneWire + " / 4 组");
+    b2.classList.toggle("ready", t2Ready);
+
+    $("#navStep1").classList.toggle("done", t1Ready);
+    $("#navStep2").classList.toggle("done", t2Ready);
+  }
+
+  /* 渲染任务一 Diff 表 */
+  function renderDiff(){
+    var dis = locked ? ' disabled' : '';
+    $("#diffBody").innerHTML = DIFF_ROWS.map(function(r){
+      var v = diffChoices[r.id] || "";
+      var rowCls = "diff-row"
+        + (v === "合规继承" ? " state-inherit" : "")
+        + (v === "合规更新" ? " state-update" : "")
+        + (v === "异常拦截" ? " state-block" : "");
+
+      return ''
+        + '<div class="' + rowCls + '">'
+        + '  <div class="field-name">'
+        + '    <span>' + r.name + ' <span style="font-weight:600;color:var(--ink-3);font-size:12px">(' + r.en + ')</span></span>'
+        + '    <span class="diff-badge ' + (r.changed ? 'chg' : 'same') + '">' + (r.changed ? 'Δ 字段变更' : '= 内容一致') + '</span>'
+        + '  </div>'
+        + '  <div class="val-cell' + (r.mono ? ' mono' : '') + '">'
+        + '    <span class="cell-mobile-lab">旧证书 / 现有配置</span>' + r.oldVal
+        + '  </div>'
+        + '  <div class="val-cell' + (r.mono ? ' mono' : '') + (r.changed ? ' new-chg' : '') + '">'
+        + '    <span class="cell-mobile-lab">拟签发新证书草稿 / 变更配置</span>' + r.newVal
+        + '  </div>'
+        + '  <div class="verdict-group">'
+        + '    <button type="button" class="v-btn' + (v === '合规继承' ? ' active-inherit' : '') + '" data-fid="' + r.id + '" data-val="合规继承"' + dis + '>合规继承</button>'
+        + '    <button type="button" class="v-btn' + (v === '合规更新' ? ' active-update' : '') + '" data-fid="' + r.id + '" data-val="合规更新"' + dis + '>合规更新</button>'
+        + '    <button type="button" class="v-btn' + (v === '异常拦截' ? ' active-block' : '') + '" data-fid="' + r.id + '" data-val="异常拦截"' + dis + '>异常拦截</button>'
+        + '  </div>'
+        + '</div>';
+    }).join('');
+    updateStatus();
+  }
+
+  /* 查找右侧节点所绑定的左侧 ID */
+  function getLeftByRight(rid){
+    var keys = Object.keys(connections);
+    for (var i = 0; i < keys.length; i++){
+      if (connections[keys[i]] === rid) return keys[i];
+    }
+    return null;
+  }
+
+  function getPaletteForLeft(lid){
+    var idx = LEFT_NODES.findIndex(function(n){ return n.id === lid; });
+    return WIRE_PALETTE[idx % WIRE_PALETTE.length];
+  }
+
+  /* 渲染任务二连线节点与 SVG 贝塞尔曲线 */
+  function renderWireBoard(){
+    $("#leftCol").innerHTML = '<div class="wire-col-title">证书更新核心场景（4 项）</div>'
+      + LEFT_NODES.map(function(n){
+        var rid = connections[n.id];
+        var pal = getPaletteForLeft(n.id);
+        var isSel = selectedPort && selectedPort.side === "left" && selectedPort.id === n.id;
+        var styleAttr = rid ? (' style="border-color:' + pal.stroke + ';"') : '';
+        var dotStyle = rid ? (' style="border-color:' + pal.stroke + ';background:' + pal.stroke + ';"') : '';
+        var rIdx = rid ? (rightNodes.findIndex(function(x){ return x.id === rid; }) + 1) : 0;
+        var tagHtml = rid
+          ? '<span class="link-tag" style="background:' + pal.bg + ';color:' + pal.text + ';">→ 方案 ' + rIdx
+            + (locked ? '' : '<span class="unlink-x" data-unlink="' + n.id + '" title="断开连线">×</span>') + '</span>'
+          : '';
+
+        return ''
+          + '<div class="node-card left-node' + (isSel ? ' selected' : '') + (locked ? ' locked' : '') + '" data-side="left" data-nid="' + n.id + '"' + styleAttr + '>'
+          + '  <div style="display:flex;align-items:flex-start;gap:10px;">'
+          + '    <span class="node-code" style="' + (rid ? ('background:' + pal.bg + ';color:' + pal.text) : '') + '">' + n.code + '</span>'
+          + '    <div><div class="node-title">' + n.title + '</div><span class="node-sub">' + n.sub + '</span></div>'
+          + '  </div>'
+          +    tagHtml
+          + '  <span class="port-dot" id="port-' + n.id + '"' + dotStyle + '></span>'
+          + '</div>';
+      }).join('');
+
+    $("#rightCol").innerHTML = '<div class="wire-col-title">备选技术执行方案（6 选 4）</div>'
+      + rightNodes.map(function(r, idx){
+        var lid = getLeftByRight(r.id);
+        var pal = lid ? getPaletteForLeft(lid) : null;
+        var isSel = selectedPort && selectedPort.side === "right" && selectedPort.id === r.id;
+        var styleAttr = lid ? (' style="border-color:' + pal.stroke + ';"') : '';
+        var dotStyle = lid ? (' style="border-color:' + pal.stroke + ';background:' + pal.stroke + ';"') : '';
+        var lObj = lid ? LEFT_NODES.find(function(x){ return x.id === lid; }) : null;
+        var tagHtml = lid
+          ? '<span class="link-tag" style="background:' + pal.bg + ';color:' + pal.text + ';">' + lObj.code + '</span>'
+          : '<span class="node-code">方案 ' + (idx + 1) + '</span>';
+
+        return ''
+          + '<div class="node-card right-node' + (isSel ? ' selected' : '') + (locked ? ' locked' : '') + '" data-side="right" data-nid="' + r.id + '"' + styleAttr + '>'
+          + '  <span class="port-dot" id="port-' + r.id + '"' + dotStyle + '></span>'
+          + '  <div class="node-title" style="font-size:13.5px;font-weight:700;">' + r.text + '</div>'
+          +    tagHtml
+          + '</div>';
+      }).join('');
+
+    if (locked){
+      $("#wireTip").textContent = "答卷已锁定，连线关系已保存";
+    } else if (!selectedPort){
+      $("#wireTip").textContent = "操作提示：点击左侧场景节点与右侧方案节点即可连线";
+    } else if (selectedPort.side === "left"){
+      var ln = LEFT_NODES.find(function(x){ return x.id === selectedPort.id; });
+      $("#wireTip").textContent = "已选中【" + ln.code + " · " + ln.title + "】，请点击右侧对应技术方案完成连线";
+    } else {
+      var rNum = rightNodes.findIndex(function(x){ return x.id === selectedPort.id; }) + 1;
+      $("#wireTip").textContent = "已选中【方案 " + rNum + "】，请点击左侧对应场景节点完成连线";
+    }
+
+    requestAnimationFrame(drawWires);
+    updateStatus();
+  }
+
+  function drawWires(){
+    var svg = $("#wireSvg");
+    var stage = $("#wireStage");
+    if (!svg || !stage) return;
+    var stageRect = stage.getBoundingClientRect();
+    var paths = [];
+
+    Object.keys(connections).forEach(function(lid){
+      var rid = connections[lid];
+      var p1 = document.getElementById("port-" + lid);
+      var p2 = document.getElementById("port-" + rid);
+      if (!p1 || !p2) return;
+      var r1 = p1.getBoundingClientRect();
+      var r2 = p2.getBoundingClientRect();
+      if (r1.width === 0 || r2.width === 0) return;
+
+      var x1 = r1.left + r1.width / 2 - stageRect.left;
+      var y1 = r1.top + r1.height / 2 - stageRect.top;
+      var x2 = r2.left + r2.width / 2 - stageRect.left;
+      var y2 = r2.top + r2.height / 2 - stageRect.top;
+      var dx = Math.max(46, Math.abs(x2 - x1) * 0.48);
+      var d = "M " + x1 + " " + y1 + " C " + (x1 + dx) + " " + y1 + ", " + (x2 - dx) + " " + y2 + ", " + x2 + " " + y2;
+      var pal = getPaletteForLeft(lid);
+      paths.push('<path d="' + d + '" stroke="' + pal.stroke + '" data-wire-left="' + lid + '"><title>点击断开连线</title></path>');
+    });
+
+    svg.innerHTML = paths.join("");
+  }
+
+  /* 全局点击事件 */
+  document.addEventListener("click", function(e){
+    if (locked) return;
+
+    /* 任务一：Diff 审校按钮 */
+    var vBtn = e.target.closest(".v-btn[data-fid]");
+    if (vBtn){
+      var fid = vBtn.getAttribute("data-fid");
+      diffChoices[fid] = vBtn.getAttribute("data-val");
+      renderDiff();
+      return;
+    }
+
+    /* 任务二：点击断开连线按钮或点击 SVG 曲线 */
+    var unlinkBtn = e.target.closest("[data-unlink]");
+    if (unlinkBtn){
+      e.stopPropagation();
+      delete connections[unlinkBtn.getAttribute("data-unlink")];
+      selectedPort = null;
+      renderWireBoard();
+      return;
+    }
+    var wirePath = e.target.closest("path[data-wire-left]");
+    if (wirePath){
+      delete connections[wirePath.getAttribute("data-wire-left")];
+      selectedPort = null;
+      renderWireBoard();
+      return;
+    }
+
+    /* 任务二：点击节点建立/切换连线 */
+    var node = e.target.closest(".node-card[data-side]");
+    if (node){
+      var side = node.getAttribute("data-side");
+      var nid = node.getAttribute("data-nid");
+
+      if (!selectedPort){
+        selectedPort = { side: side, id: nid };
+      } else if (selectedPort.side === side){
+        selectedPort = (selectedPort.id === nid) ? null : { side: side, id: nid };
+      } else {
+        var lid = side === "left" ? nid : selectedPort.id;
+        var rid = side === "right" ? nid : selectedPort.id;
+        /* 若右侧已被其他左侧占用，先解除旧绑定 */
+        var oldLeft = getLeftByRight(rid);
+        if (oldLeft) delete connections[oldLeft];
+        connections[lid] = rid;
+        selectedPort = null;
+      }
+      renderWireBoard();
+      return;
+    }
+  });
+
+  window.addEventListener("resize", drawWires);
+
+  /* 任务一：执行预签发合规扫描 */
+  $("#btnRunScan").addEventListener("click", function(){
+    if (locked) return;
+    var missing = DIFF_ROWS.filter(function(r){ return !diffChoices[r.id]; });
+    if (missing.length > 0){
+      alert("请先完成全部 6 项字段的审校结论标定，再执行预签发合规扫描！\n尚未标定：" + missing.map(function(m){ return m.name; }).join("、"));
+      return;
+    }
+
+    scanExecuted = true;
+    var ts = new Date().toTimeString().slice(0, 8);
+    var inheritCnt = 0, updateCnt = 0, blockList = [];
+
+    var lines = ['<span class="c-dim">[' + ts + '] PKI 预签发审校引擎启动，正在汇总 Diff 标定结果...</span>'];
+    DIFF_ROWS.forEach(function(r){
+      var val = diffChoices[r.id];
+      if (val === "合规继承"){
+        inheritCnt++;
+        lines.push('[' + ts + '] [继承] ' + r.name + ' (' + r.en + ') → 保持原值不变');
+      } else if (val === "合规更新"){
+        updateCnt++;
+        lines.push('<span class="c-ok">[' + ts + '] [更新] ' + r.name + ' (' + r.en + ') → 已确认合法变更</span>');
+      } else {
+        blockList.push(r.name);
+        lines.push('<span class="c-err">[' + ts + '] [拦截] ' + r.name + ' (' + r.en + ') → 标记异常，触发阻断告警</span>');
+      }
+    });
+
+    if (blockList.length > 0){
+      lines.push('<span class="c-amber">[' + ts + '] 扫描结论：共拦截 ' + blockList.length + ' 项异常（' + blockList.join('、') + '），已阻止草稿签发并退回修正。</span>');
+    } else {
+      lines.push('<span class="c-ok">[' + ts + '] 扫描结论：继承 ' + inheritCnt + ' 项、更新 ' + updateCnt + ' 项、拦截 0 项，允许进入 CA 签发队列。</span>');
+    }
+
+    var box = $("#scanConsole");
+    box.innerHTML = lines.join("<br>");
+    box.classList.add("show");
+    $("#scanHint").innerHTML = '<strong>预签发合规扫描已生成</strong>（提交答卷前仍可修改标定并重新扫描）。';
+    updateStatus();
+  });
+
+  $("#btnClearWires").addEventListener("click", function(){
+    if (locked) return;
+    connections = {};
+    selectedPort = null;
+    renderWireBoard();
+  });
+
+  /* 提交确认与锁定 */
+  function getWarnings(){
+    var w = [];
+    var undoneDiff = DIFF_ROWS.filter(function(r){ return !diffChoices[r.id]; }).length;
+    if (undoneDiff > 0) w.push("任务一尚有 " + undoneDiff + " 项 Diff 字段未标定");
+    else if (!scanExecuted) w.push("任务一尚未点击“执行预签发合规扫描”");
+
+    var undoneWire = LEFT_NODES.length - Object.keys(connections).length;
+    if (undoneWire > 0) w.push("任务二尚有 " + undoneWire + " 组场景未完成连线");
+    return w;
+  }
+
+  function openConfirm(){
+    var warns = getWarnings();
+    var warnHtml = warns.length
+      ? '<div class="modal-warn">检测到以下待完善项：<br>• ' + warns.join('<br>• ') + '</div>'
+      : '';
+    var mask = document.createElement("div");
+    mask.className = "modal-mask";
+    mask.innerHTML = ''
+      + '<div class="modal" role="dialog" aria-modal="true">'
+      + '  <h3>确认提交实操答卷？</h3>'
+      + '  <p>提交后两项实操任务的审校标定与连线配对将被立即锁定，并生成本次考核回执。</p>'
+      +    warnHtml
+      + '  <div class="modal-btns">'
+      + '    <button type="button" class="btn btn-ghost" data-act="cancel">返回检查</button>'
+      + '    <button type="button" class="btn btn-emerald" data-act="ok">确认提交</button>'
+      + '  </div>'
+      + '</div>';
+    document.body.appendChild(mask);
+    mask.addEventListener("click", function(e){
+      if (e.target === mask){ mask.remove(); return; }
+      var b = e.target.closest("[data-act]");
+      if (!b) return;
+      if (b.getAttribute("data-act") === "ok"){ mask.remove(); lockExam(); }
+      else mask.remove();
+    });
+  }
+
+  function lockExam(){
+    locked = true;
+    selectedPort = null;
+    $("#btnRunScan").disabled = true;
+    $("#btnClearWires").disabled = true;
+    $("#btnSubmit").disabled = true;
+
+    renderDiff();
+    renderWireBoard();
+
+    var t1Html = DIFF_ROWS.map(function(r){
+      return '<li><b>' + r.name + '</b>：' + (diffChoices[r.id] || '未标定') + '</li>';
+    }).join('');
+
+    var t2Html = LEFT_NODES.map(function(n){
+      var rid = connections[n.id];
+      var rObj = rid ? rightNodes.find(function(x){ return x.id === rid; }) : null;
+      return '<li><b>' + n.code + '（' + n.title + '）</b>：' + (rObj ? rObj.text : '未连线') + '</li>';
+    }).join('');
+
+    $("#receiptTime").textContent = "提交时间 " + new Date().toLocaleTimeString("zh-CN", { hour12: false }) + " · 已锁定";
+    $("#receiptCols").innerHTML = ''
+      + '<div class="receipt-panel"><h4>任务一 · 新旧证书 Diff 审校记录</h4><ul>' + t1Html + '</ul></div>'
+      + '<div class="receipt-panel"><h4>任务二 · 双证书更新方案连线结果</h4><ul>' + t2Html + '</ul></div>';
+
+    var rc = $("#receiptCard");
+    rc.hidden = false;
+    rc.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  function resetExam(){
+    locked = false;
+    scanExecuted = false;
+    diffChoices = {};
+    connections = {};
+    selectedPort = null;
+    rightNodes = shuffle(RIGHT_NODES_RAW);
+
+    $("#btnRunScan").disabled = false;
+    $("#btnClearWires").disabled = false;
+    $("#btnSubmit").disabled = false;
+    $("#scanConsole").classList.remove("show");
+    $("#scanConsole").innerHTML = "";
+    $("#scanHint").innerHTML = '标定全部 6 项 Diff 字段后，点击右侧按钮模拟 <strong>生成预签发合规扫描报告</strong>。';
+    $("#receiptCard").hidden = true;
+
+    renderDiff();
+    renderWireBoard();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  $("#btnSubmit").addEventListener("click", openConfirm);
+  $("#btnReset").addEventListener("click", resetExam);
+
+  /* 初始化 */
+  rightNodes = shuffle(RIGHT_NODES_RAW);
+  renderDiff();
+  renderWireBoard();
+</script>
+</body>
+</html>
